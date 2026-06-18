@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Header Rule Editor</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      body {
+        margin: 0;
+        width: 520px;
+        /* background: #0f172a; */
+        color: #0f172a;
+      }
+      .page {
+        padding: 14px;
+      }
+      .toolbar,
+      .card {
+        /* border: 1px solid #334155; */
+        border-radius: 14px;
+        background: #c1c8cc24;
+      }
+      .toolbar {
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .toolbar button,
+      .card button,
+      .card input {
+        border-radius: 10px;
+        border: 1px solid #07377b2b;
+        /* background: #1e293b; */
+        color: #0f172a;
+        padding: 10px 12px;
+        box-sizing: border-box;
+      }
+      .toolbar button,
+      .card button,
+      .card-summary,
+      .summary-copy,
+      .summary-delete,
+      .summary-switch {
+        cursor: pointer;
+      }
+      .toolbar p {
+        margin: 8px 0 0;
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .status {
+        height: auto;
+        margin-top: 10px;
+        color: #93c5fd;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .rules {
+        display: grid;
+        gap: 12px;
+      }
+      .card.expanded {
+        background-color: #fff;
+        outline: 1px solid #07377b2b;
+      }
+      .card-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+      }
+      .card-summary {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 0;
+        background: transparent;
+        padding: 4px 0;
+        text-align: left;
+      }
+      .summary-left {
+        min-width: 0;
+        flex: 1;
+      }
+      .summary-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .summary-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .summary-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .summary-switch {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .summary-switch input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .summary-switch-track {
+        width: 38px;
+        height: 22px;
+        border-radius: 999px;
+        background-color: #b9e6b9;
+        border: 0 !important;
+        transition: background 0.18s ease, border-color 0.18s ease;
+      }
+      .summary-switch-thumb {
+        position: absolute;
+        left: 3px;
+        top: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.18s ease;
+      }
+      .summary-switch input:checked + .summary-switch-track {
+        background: #24a455;
+      }
+      .summary-switch input:checked + .summary-switch-track + .summary-switch-thumb {
+        transform: translateX(16px);
+      }
+      .summary-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 30px;
+        border-radius: 10px;
+        border: 0 !important;
+        background: rgba(127, 29, 29, 0.08);
+        padding: 0 8px;
+        flex-shrink: 0;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: line-through;
+        color: #ef4444 !important;
+      }
+      .summary-copy {
+        border: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 30px;
+        border-radius: 10px;
+        background: #24519a;
+        color: #fff !important;
+        padding: 0 8px;
+        flex-shrink: 0;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .summary-copy:hover, .summary-delete:hover {
+        opacity: .8;
+      }
+      .chevron {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+      .card-body {
+        padding: 0 14px 14px;
+        border-top: 1px solid #07377b2b;
+      }
+      .grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 14px;
+      }
+      .field-full {
+        grid-column: 1 / -1;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: #383b3f;
+      }
+      input {
+        margin-top: 6px;
+        width: 100%;
+      }
+      .field-error {
+        display: block;
+        margin-top: 6px;
+        color: #c70303;
+        font-size: 12px;
+      }
+      input.invalid {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 1px #ef4444;
+      }
+      .hint {
+        margin-top: 8px;
+        color: #383b3f;
+        font-size: 12px;
+      }
+      .card-actions,
+      .switch-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .card-actions {
+        margin-top: 10px;
+      }
+      .form-status {
+        min-height: 18px;
+        margin-top: 10px;
+        color: #c70303;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .form-status[data-has-message="false"] {
+        display: none;
+      }
+      .switch-line input {
+        width: auto;
+        margin: 0;
+      }
+      .switch-line {
+        padding: 8px 14px;
+        background-color: #95b7e627;
+        border-radius: 4px;
+      }
+      .save-button {
+        border: 0 !important;
+        background-color: #366ab3;
+        color: #fff !important;
+        min-width: 88px;
+        padding: 8px 14px;
+      }
+      .primary-button {
+        width: 100%;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="toolbar">
+        <button id="addRuleButton" class="primary-button" type="button">新增规则</button>
+        <p>点击规则可展开编辑；再次点击可收起；保存后自动收起。</p>
+        <div class="status" id="status"></div>
+      </section>
+      <section class="rules" id="rulesContainer"></section>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
